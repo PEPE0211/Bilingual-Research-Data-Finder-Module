@@ -1,0 +1,40 @@
+finder.settings:
+  type: config_object
+  label: 'Finder Settings'
+  mapping:
+    title:
+      type: label
+      label: 'Title'
+    subtitle:
+      type: text
+      label: 'Subtitle'
+    question_header:
+      type: text
+      label: 'Question Header'
+    service_header:
+      type: text
+      label: 'Service Header'
+    chart_header:
+      type: text
+      label: 'Chart Header'
+    email_form_header:
+      type: text
+      label: 'Email Header'
+    email_address:
+      type: string
+      label: 'Email Address'
+    email_name:
+      type: string
+      label: 'Email Name'
+    email_body:
+      type: string
+      label: 'Email Body'
+    main_header:
+      type: label
+      label: 'Main header'
+    button_select_all:
+      type: label
+      label: 'Text in the "Select All" button'
+    button_clear_selections:
+      type: label
+      label: 'Text in the "Clear Selections" button'
