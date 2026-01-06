@@ -358,7 +358,7 @@ class FinderController extends ControllerBase {
 
     public function configuration() {
 
-        $settings_node_id = 4864;
+        $settings_node_id = "Your Node ID"; //Enter the ID of the node you created with the same config settings
 
         $node = \Drupal\node\Entity\Node::load($settings_node_id);
         if (!$node) {
