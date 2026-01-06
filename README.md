@@ -1,91 +1,152 @@
 # Finder Module
 
-CREATED BY: CORNELL DATA MANAGEMENT SERVICE GROUP AND CORNELL INFORMATION TECHNOLOGIES CUSTOM DEVELOPMENT GROUP
+**Original Creators:**  
+Cornell Data Management Service Group  
+Cornell Information Technologies Custom Development Group  
 
-This software is being shared free of cost and with no restrictions on re-use or modification. The code is provided “as is” without warranty of any kind, express or implied, and Cornell University takes no responsibility for maintenance or upgrades.
+This software is shared free of cost and with no restrictions on re-use or modification. The code is provided **“as is”**, without warranty of any kind.
 
-If you chose to re-use the code, please cite the original creators as: Cornell University Research Data Management Service Group and Cornell Information Technologies Custom Development Group (2018). Finder Module. Dupal 8. https://github.com/CU-CommunityApps/CD-finder
+---
 
 ## Overview
 
-The purpose of the Finder module is to help users choose among a number of similar related alternatives.
+The Finder module is a decision-support tool that helps users choose among a set of complex alternatives. By selecting criteria in a sidebar, users can interactively narrow down options. Ineligible results are greyed out, and the remaining eligible results can be compared side-by-side in a detailed characteristics table.
 
-In our initial use case, we had 18-20 computer data storage alternatives available for researchers. Our Help Desk created a list of questions to guide the researchers to specify their requirements. The Finder module allowed the researchers to enter requirements and interactively narrow the field of 18-20 to perhaps 2-3 alternatives.
-After the users clicks checkboxes to enter their criteria, ineligible results are greyed out. The user can click on remaining eligible results; these are highlighted and detailed characteristics of this smallest group are presented in a table to allow the researchers to make their final choice.
+---
 
-Implementing this application in Drupal allows the service managers to easily edit the available services and supporting data without additional programming.
+## Installation (Manual)
 
-We believe other groups will have a similar need for a self-service product to guide end-users to narrow down a choice within a set of moderately complex alternatives.  
+Since this module is hosted on a Git repository, follow these steps to install it manually:
 
-## Planning
+1. **Download**  
+   Clone the repository or download the source code as a `.zip` file.
 
-When using this module to help end-users choose between a number of complex alternatives, based on a number of criteria and the evaluation of information in several categories, expect that gathering the supporting information and designing useful questions will take a significant amount of planning and time. Changing questions or answers or adding or deleting categories of information after services have been entered requires editing each of the services.  
-
-We recommend starting with a simple example like that presented below to familiarize yourself with the data layout and editing workflow before beginning a “real” project.
-
-## Install Finder module via Composer
-### Install Drupal 8 using Composer:
-
-* composer create-project drupal-composer/drupal-project:8.x-dev testdrupal 
-
-### Require the Finder module:
-
-* cd  testdrupal
-* composer  require cubear/finder
-
-Note: If you aren’t using composer to manage your Drupal 8 site, you can clone the module from: https://github.com/CU-CommunityApps/CD-finder
-
-From the Extend administrative page (/admin/modules), install the Finder module and its dependencies. 
-
-## Setup of the Finder Module
-
-* In the Control Type taxonomy (/admin/structure/taxonomy/manage/control_type/overview)  add two terms: "checkbox" and "radio.".
-* In the Facets taxonomy create a two-level hierarchy of terms representing criteria/questions and choices. For each of the criteria (top level facets), specify a control type: either “checkbox” (used when any, all or none of the choices may be selected) or “radio” (used when only one of the choices may be selected).
-* Drag the Facet taxonomy terms into a two level hierarchy, representing the relationship between criteria/questions and choices.
-
-Services (the things being chosen) can contain a lot of data, and so require a bit of planning. Once the end-user has narrowed down their choices, they will be presented with a comparison table containing data in several fields. These fields are represented by a  Drupal Paragraph called “Service Paragraphs”. Service Paragraphs should be edited before you start entering Service data at 
-/admin/structure/paragraphs_type/service_paragraphs/fields 
-
-When delivered, the Finder module comes with two fields in Service Paragraphs: “First Category” and “Second Category.” You can rename or replace these, and add as many fields as you wish. We have found that Text (formatted, long) fields work best.
-
-Now you may add Services. From the images above, you can see that a service has a title, summary (show on the cards in the first image. They are “eligible” to be chosen, depending on the choices the end-user has specified, and so need a set of “facet-matches” to indicate whether they are compatible with specific choices.  They also have text data in several categories to be able to populate the comparison table.
-
-Create your Services using the Drupal Service content-type. Add title and summary for each.
-Then fill in the text for the Service Paragraphs you have chosen.
-
-Required:  Add an additional Service with the title “Help” and put text in each field describing what to expect in that field. This will be used by the Finder module to display help information for the each row in the comparison table. The comparison table may not appear if the Help Service is not defined.
-
-## Tips
-
-* You may wish to remove all sidebar blocks from this page, so that the Finder can use the full width of the page.
-* The Finder module is displayed at the URL path /finder.
-* There is a configuration page to edit titles and other data on the Finder page at /admin/config/content/finder
-* Check out our production implementation at https://finder.research.cornell.edu
-* You will need to configure the SMTP module to allow the Finder module to send mail.
-* Installation works only at a root site, not if installed in a subdirectory.
-
-## Drupal 9 changes
-
-Here are some notes that may be useful if you wish to use this module with Drupal 9. 
-
-```
-src/Controller/StorageController.php line 231: Call to deprecated method entityManager() of class Drupal. Use Drupal::entityTypeManager() instead in most cases.If the needed method is not on \Drupal\Core\Entity\EntityTypeManagerInterface, see the deprecated \Drupal\Core\Entity\EntityManager to find the correct interface or service. 
-The corrected line 231 is:
-  $field_config = \Drupal::entityTypeManager()->getStorage('field_config')->load("paragraph" . '.' . "service_paragraphs" . '.' . $machine_name)->toArray();
+2. **Directory**  
+   Place the module folder into your Drupal installation:
+```   
+/web/modules/custom/finder
 ```
 
+3. **Permissions**  
+Ensure your web server user (e.g. `www-data`) has read permissions for the directory.
+
+4. **Enable**  
+Go to **Extend** (`/admin/modules`) in your Drupal admin dashboard, locate **Finder**, and click **Install**.
+
+---
+
+## Setup & Data Architecture
+
+### 1. Taxonomy Configuration
+
+The module relies on two specific vocabularies:
+
+#### Control Type
+- Create a vocabulary named `control_type`
+- Add two terms:
+- `checkbox`
+- `radio`
+
+#### Facets
+- Create a vocabulary named `facets` with a two-level hierarchy:
+- **Level 1 (Questions):**  
+ Each parent term represents a question. Assign it a control type (`checkbox` or `radio`) via the provided field.
+- **Level 2 (Choices):**  
+ Child terms under each question represent the selectable answers.
+
+---
+
+### 2. Service Content Type
+
+Services are the items being compared.
+
+- **Facet Matches**  
+Use this field to link the service to the taxonomy choices it satisfies.
+
+- **Service Paragraphs**  
+Data for the comparison table is stored in a Paragraph type called `service_paragraphs`.  
+Customize its fields at:
 ```
-src/Controller/StorageController.php lines 364, 368:
-Call to deprecated function drupal_set_message().
-Use Drupal\Core\Messenger\MessengerInterface::addMessage() instead.
-Line 364: \Drupal::messenger()->addMessage($this->t('There was a problem sending your message and it was not sent.'), 'error');
-Line 368: \Drupal::messenger()->addMessage($this->t('Your message has been sent.')); 
+/admin/structure/paragraphs_type/service_paragraphs/fields
 ```
 
-``
-storage.info.yml: Add core_version_requirement: ^8 || ^9
-``
 
+Example categories:
+- Security
+- Storage
+- Cost
+
+- **Help Service (Required)**  
+Create one Service node titled **“Help”**.  
+Fill the paragraph fields with descriptions of what each category means.  
+This content populates the **info (“i”) icons** in the comparison table headers.
+
+---
+
+## Bilingual Support & Header Management
+
+To support multi-domain bilingualism (e.g. English and French) and simplify header management, the module uses a **Settings Content Type** approach.
+
+### 1. Create the Settings Content Type
+
+1. Go to **Structure → Content types → Add content type**
+2. Create a content type named **Finder Settings**
+3. Add **Text (plain)** or **Text (long)** fields for each interface string:
+ - `field_finder_title`
+ - `field_finder_subtitle`
+ - `field_finder_question_header`
+ - `field_finder_service_header`
+ - `field_finder_chart_header`
+4. Enable **Content Translation** for this type at:
 ```
-For PHP 8: same file, at/nearline 361: implode($facets,",") . becomes implode(",",$facets) .
+/admin/config/regional/content-language
 ```
+
+
+---
+
+### 2. Create the Settings Node
+
+1. Create **one** node of the **Finder Settings** content type.
+2. Fill in the English text.
+3. Note the **Node ID** from the URL (e.g. `node/123`).
+4. Use the **Translate** tab on the node to add the French versions.
+
+---
+
+### 3. Update the Controller
+
+Open:
+```
+src/Controller/FinderController.php
+```
+
+Update the `$settings_node_id` variable with your Settings node ID:
+
+```php
+$settings_node_id = 123; // Replace with your Node ID 
+```
+#### Usage Tips
+- The Finder application is accessible at:
+```
+/finder
+```
+- Layout    
+The tool works best on a full-width page.  
+It is recommended to remove sidebar blocks for this specific path.
+
+- Emailing Results  
+To allow users to email their results, install and configure the SMTP Authentication Support module.
+
+- Caching  
+REST endpoints are configured with no_cache options in finder.routing.yml to ensure seamless language switching between domains.
+
+---
+
+Requirements
+Drupal: ^9.0 || ^10.0
+
+PHP: ^8.0
+
+Dependencies:
+Paragraphs module
